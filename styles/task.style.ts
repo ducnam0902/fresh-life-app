@@ -185,6 +185,21 @@ const styles = StyleSheet.create({
   chevron: {
     marginLeft: 8,
   },
+
+  // Empty State
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    minHeight: 200,
+  },
+
+  emptyText: {
+    fontSize: 16,
+    fontWeight: "500",
+    color: COLORS.colors.text.secondary,
+    fontFamily: COLORS.typography.fontFamily,
+  },
 });
 
 export default styles;

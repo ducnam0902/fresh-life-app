@@ -1,47 +1,43 @@
 import Header from "@/components/Header";
 import Title from "@/components/Title";
 import { COLORS } from "@/constants/color";
+import scheduleServices from "@/services/scheduleServices";
+import { useAuthStore } from "@/store/authStore";
+import { useLoadingStore } from "@/store/loadingStore";
 import styles from "@/styles/schedule.style";
+import { Schedules } from "@/utils/scheduleUtils";
+import { getPriorityColor } from "@/utils/tasksUtils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
-
-const schedules = [
-  {
-    id: "1",
-    title: "Quarterly Global Strategy Planning and Team Alignment ",
-    tag: "WORK",
-    priority: "HIGH PRIORITY",
-    priorityColor: COLORS.colors.error,
-    time: "10:00 AM • Starts 24-10-2023",
-    recurrence: "Daily • Repeat every day",
-  },
-  {
-    id: "2",
-    title: "Development Sync",
-    tag: "DEVELOPMENT",
-    priority: "MEDIUM PRIORITY",
-    priorityColor: COLORS.colors.warning,
-    time: "02:30 PM • Starts 24-10-2023",
-    recurrence: "Weekly • Repeat on Mon, Wed",
-  },
-  {
-    id: "3",
-    title: "Monthly Review",
-    tag: "FINANCE",
-    priority: "LOW PRIORITY",
-    priorityColor: COLORS.colors.aqua,
-    time: "09:00 AM • Starts 24-10-2023",
-    recurrence: "Monthly • Repeat on the 5th",
-  },
-];
 
 export default function ScheduleScreen() {
   const router = useRouter();
+  const { userInfo } = useAuthStore();
+  const { setLoading } = useLoadingStore();
+  const [schedules, setSchedules] = useState<Schedules[]>([]);
+
+  const fetchSchedules = async () => {
+    try {
+      setLoading(true);
+      const data = await scheduleServices.fetchSchedules(userInfo?.id ?? -1);
+
+      setSchedules(data || []);
+    } catch (error) {
+      console.error("Error fetching schedules:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSchedules();
+  }, []);
   const renderScheduleCard = (itemData: any) => {
     const item = itemData.item;
-    const { title, tag, priorityColor, priority, time, recurrence } = item;
+
+    const { schedule_name, tag, priority, expected_time, repeat_type } = item;
 
     const handleViewDetails = (id: string) => {
       router.push({
@@ -53,7 +49,7 @@ export default function ScheduleScreen() {
     return (
       <Pressable style={styles.card} onPress={() => handleViewDetails(item.id)}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>{title}</Text>
+          <Text style={styles.cardTitle}>{schedule_name}</Text>
           <View style={styles.tagContainer}>
             <Text style={styles.tagText}>{tag}</Text>
           </View>
@@ -66,9 +62,9 @@ export default function ScheduleScreen() {
               size={16}
               color={COLORS.colors.text.secondary}
             />
-            <Text style={styles.infoText}>{time}</Text>
+            <Text style={styles.infoText}>{expected_time}</Text>
           </View>
-          <Text style={[styles.priorityText, { color: priorityColor }]}>
+          <Text style={[styles.priorityText, { color: getPriorityColor(priority) }]}>
             {priority}
           </Text>
         </View>
@@ -80,7 +76,7 @@ export default function ScheduleScreen() {
             color={COLORS.colors.primary}
           />
           <Text style={[styles.infoText, { color: COLORS.colors.primary }]}>
-            {recurrence}
+            {repeat_type}
           </Text>
         </View>
       </Pressable>
@@ -96,7 +92,7 @@ export default function ScheduleScreen() {
         <View>
           <Text style={styles.summaryLabel}>TOTAL RUNNING SCHEDULES</Text>
           <View style={styles.activeCountRow}>
-            <Text style={styles.activeNumber}>12</Text>
+            <Text style={styles.activeNumber}>{schedules.length}</Text>
             <Text style={styles.activeText}>active</Text>
           </View>
         </View>
@@ -117,7 +113,7 @@ export default function ScheduleScreen() {
       <FlatList
         data={schedules}
         renderItem={renderScheduleCard}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.id.toString()}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<ListHeaderComponent />}
       />
