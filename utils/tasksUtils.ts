@@ -32,6 +32,10 @@ export const tagOptions = [
 
 export const priorityOptions = ["Low", "Medium", "High"];
 
+export const repeatOptions = ["Daily", "Weekly", "Monthly"];
+
+export const daysOfWeek = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
 export interface Task {
   id: string;
   task_name: string;

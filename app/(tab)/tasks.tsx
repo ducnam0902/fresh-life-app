@@ -162,7 +162,7 @@ const Tasks = () => {
   const ListHeaderComponent = () => (
     <View>
       <Header link="/(modal)/addTask" />
-      <Title title="My Tasks" />
+      <Title title="Today Tasks" />
 
       {/* Overview Container */}
       <View style={styles.overviewContainer}>
@@ -201,6 +201,8 @@ const Tasks = () => {
           </View>
         </View>
       </View>
+
+        <Title title="Recent Activity" />
     </View>
   );
 
@@ -212,6 +214,13 @@ const Tasks = () => {
       ListHeaderComponent={ListHeaderComponent}
       contentContainerStyle={styles.flatListContainer}
       scrollEnabled={true}
+      ListEmptyComponent={
+        tasks.length === 0? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No tasks yet</Text>
+          </View>
+        ) : null
+      }
     />
   );
 };

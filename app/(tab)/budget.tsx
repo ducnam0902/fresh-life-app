@@ -76,7 +76,7 @@ const Budget = () => {
   const ListHeaderComponent = () => (
     <View style={styles.header}>
         <Header link="/(modal)/addExpense" />
-        <Title title="My Budget" />
+        <Title title="Today Budget" />
       {/* Budget Summary Card */}
       <View style={styles.budgetSummaryCard}>
         <View style={styles.budgetStats}>
