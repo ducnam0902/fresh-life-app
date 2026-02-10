@@ -22,104 +22,147 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // Budget Summary Card
-  budgetSummaryCard: {
+  //Budget Tracker
+  sectionContainer: {
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: COLORS.colors.surface,
+    marginBottom: 24,
+  },
+
+  // Task Progress Card
+  taskProgressCard: {
     borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
     borderColor: COLORS.colors.border,
+    overflow: "hidden",
   },
 
-  budgetStats: {
+  taskProgressContent: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    gap: 24,
   },
 
-  statColumn: {
-    flex: 1,
+  circleProgressContainer: {
+    alignItems: "center",
+    justifyContent: "center",
   },
 
-  statLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: COLORS.colors.text.secondary,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-    marginBottom: 8,
-    fontFamily: COLORS.typography.fontFamily,
+  circleProgress: {
+    borderRadius: 70,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
-  remainingContainer: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 4,
+  circleProgressText: {
+    alignItems: "center",
+    position: "relative",
   },
 
-  remainingAmount: {
-    fontSize: 18,
+  progressChart: {},
+
+  progressTextContent: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    zIndex: 5,
+    alignItems: "center",
+    transform: [{ translateX: "-50%" }, { translateY: "-50%" }],
+  },
+
+  progressPercentage: {
+    fontSize: 24,
     fontWeight: "700",
     color: COLORS.colors.primary,
     fontFamily: COLORS.typography.fontFamily,
+    alignContent: "center",
   },
 
-  budgetContainer: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 4,
-  },
-
-  budgetAmount: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: COLORS.colors.text.primary,
-    fontFamily: COLORS.typography.fontFamily,
-  },
-
-  statCurrency: {
-    fontSize: 12,
+  progressLabel: {
+    fontSize: 11,
     fontWeight: "600",
     color: COLORS.colors.text.secondary,
+    marginTop: 4,
     fontFamily: COLORS.typography.fontFamily,
   },
 
-  verticalDivider: {
-    width: 1,
-    height: 40,
-    backgroundColor: COLORS.colors.border,
-    marginHorizontal: 16,
+  taskStatsContainer: {
+    flex: 1,
+    gap: 12,
   },
 
-  // Usage Section
-  usageSection: {
+  taskStatItem: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
   },
 
-  usageHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  statDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
 
-  usageLabel: {
-    fontSize: 11,
-    fontWeight: "700",
+  statLabel: {
+    fontSize: 12,
+    fontWeight: "400",
     color: COLORS.colors.text.secondary,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
     fontFamily: COLORS.typography.fontFamily,
   },
 
-  usagePercentage: {
+  statValue: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
     color: COLORS.colors.text.primary,
     fontFamily: COLORS.typography.fontFamily,
   },
 
+  groupButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  budgetCard: {
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: COLORS.colors.border,
+  },
+  budgetLabel: {
+    fontSize: 14,
+    color: COLORS.colors.text.secondary,
+    fontWeight: "500",
+    marginBottom: 4,
+    textAlign: "center",
+  },
+  amountContainer: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    marginBottom: 4,
+    justifyContent: "center",
+  },
+  amountValue: {
+    fontSize: 32,
+    fontWeight: "700",
+    color: COLORS.colors.primary,
+    marginRight: 8,
+  },
+  currencyLabel: {
+    fontSize: 16,
+    color: COLORS.colors.primary,
+    fontWeight: "600",
+  },
+  remainingText: {
+    fontSize: 16,
+    color: COLORS.colors.text.secondary,
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  remainingAmount: {
+    color: COLORS.colors.text.primary,
+    fontWeight: "600",
+  },
   progressBarContainer: {
     height: 8,
     backgroundColor: COLORS.colors.border,
@@ -131,6 +174,25 @@ const styles = StyleSheet.create({
     height: "100%",
     backgroundColor: COLORS.colors.primary,
     borderRadius: 4,
+  },
+  budgetItemsContainer: {
+    marginTop: 12,
+    gap: 12,
+  },
+  budgetItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  budgetItemLabel: {
+    fontSize: 15,
+    color: COLORS.colors.text.secondary,
+    fontWeight: "400",
+  },
+  budgetItemAmount: {
+    fontSize: 15,
+    color: COLORS.colors.text.primary,
+    fontWeight: "600",
   },
 
   // No Budget Container

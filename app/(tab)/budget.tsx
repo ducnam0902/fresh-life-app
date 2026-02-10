@@ -1,9 +1,8 @@
-import { useAuthStore } from "@/store/authStore";
+import Header from "@/components/Header";
+import Title from "@/components/Title";
+import { COLORS } from "@/constants/color";
 import budgetServices from "@/services/budgetServices";
-import React, { useEffect, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
-import moment from "moment";
-import { Link, useRouter } from "expo-router";
+import { useAuthStore } from "@/store/authStore";
 import { useLoadingStore } from "@/store/loadingStore";
 import styles from "@/styles/budget.styles";
 import {
@@ -11,32 +10,38 @@ import {
   DailyExpenses,
   formatCurrencyVND,
   getTagColorExpense,
+  IExpenseGroup,
 } from "@/utils/budgetUtils";
-import { Image } from "expo-image";
-import { COLORS } from "@/constants/color";
-import { Ionicons } from "@expo/vector-icons";
-import { getTagColor } from "@/utils/tasksUtils";
-import Header from "@/components/Header";
-import { ScrollView } from "react-native-gesture-handler";
-import Title from "@/components/Title";
+import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
+import moment from "moment";
+import React, { useEffect, useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
 
 const todayDate = moment().format("DD-MM-YYYY");
 
 const Budget = () => {
-  const userInfo = useAuthStore((state) => state.userInfo);
-  const [budgetPeriod, setBudgetPeriod] = useState<BudgetPeriod | null>(null);
-  const [expenses, setExpenses] = useState<DailyExpenses[]>([]);
-  const { setLoading } = useLoadingStore();
-  const totalExpensesToday = expenses.reduce(
-    (sum, expense) => sum + expense.amount,
-    0,
-  );
-  const remainingExpenseToday =
-    (budgetPeriod?.amount ?? 0) - totalExpensesToday;
-  const isOverBudgetToday = budgetPeriod?.amount
-    ? totalExpensesToday > budgetPeriod?.amount
-    : false;
   const router = useRouter();
+  const { setLoading } = useLoadingStore();
+  const userInfo = useAuthStore((state) => state.userInfo);
+
+  const [budgetPeriod, setBudgetPeriod] = useState<BudgetPeriod | null>(null);
+  const [expenseTodayList, setExpenseTodayList] = useState<DailyExpenses[]>([]);
+  const [expenseData, setExpenseData] = useState<IExpenseGroup>({
+    totalExpenseToday: 0,
+    Eating: 0,
+    Drink: 0,
+    Transport: 0,
+    Shopping: 0,
+    Other: 0,
+    budgetToday: 0,
+  });
+
+  const isOverBudgetColor =
+    expenseData.totalExpenseToday > expenseData.budgetToday
+      ? COLORS.colors.error
+      : COLORS.colors.primary;
+
   const fetchBudgetPeriods = async () => {
     try {
       setLoading(true);
@@ -44,19 +49,29 @@ const Budget = () => {
         userInfo?.id ?? 0,
         todayDate,
       );
+
       if (data.length === 0) {
         router.push("/BudgetPeriod");
         return;
       }
-
       setBudgetPeriod(data[0]);
-
-      const expensesTodayList = await budgetServices.fetchExpenseToday(
+      const promise1 = budgetServices.fetchExpenseGroup(
         userInfo?.id ?? 0,
         todayDate,
       );
 
-      setExpenses(expensesTodayList || []);
+      const promise2 = budgetServices.fetchExpenseToday(
+        userInfo?.id ?? 0,
+        todayDate,
+      );
+
+      const [expenseData, expensesTodayList] = await Promise.all([
+        promise1,
+        promise2,
+      ]);
+
+      setExpenseData(expenseData);
+      setExpenseTodayList(expensesTodayList);
     } catch (error) {
       console.error("Error fetching budget periods:", error);
     } finally {
@@ -68,77 +83,98 @@ const Budget = () => {
     fetchBudgetPeriods();
   }, []);
 
-  const calculateUsagePercentage = (): number => {
-    if (!budgetPeriod) return 0;
-    return Math.round((totalExpensesToday / budgetPeriod.amount) * 100);
-  };
-
   const ListHeaderComponent = () => (
     <View style={styles.header}>
-        <Header link="/(modal)/addExpense" />
-        <Title title="Today Budget" />
-      {/* Budget Summary Card */}
-      <View style={styles.budgetSummaryCard}>
-        <View style={styles.budgetStats}>
-          <View style={styles.statColumn}>
-            <Text style={styles.statLabel}>REMAINING</Text>
-            <View style={styles.remainingContainer}>
-              <Text
-                style={{
-                  ...styles.remainingAmount,
-                  color: isOverBudgetToday
-                    ? COLORS.colors.error
-                    : COLORS.colors.primary,
-                }}
-              >
-                {formatCurrencyVND(remainingExpenseToday)}
-              </Text>
-              <Text style={styles.statCurrency}>VND</Text>
-            </View>
-          </View>
+      <Header link="/(modal)/addExpense" />
 
-          <View style={styles.verticalDivider} />
+      {/* Budget Tracker Section */}
+      <Title title="Budget Tracker" />
+      <LinearGradient
+        colors={[COLORS.colors.surfaceLight, COLORS.colors.surface]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.budgetCard}
+      >
+        {/* Daily Expenses Header */}
+        <Text style={styles.budgetLabel}>Daily Remaining</Text>
 
-          <View style={styles.statColumn}>
-            <Text style={styles.statLabel}>TODAY BUDGET</Text>
-            <View style={styles.budgetContainer}>
-              <Text style={styles.budgetAmount}>
-                {formatCurrencyVND(budgetPeriod?.amount ?? 0)}
-              </Text>
-              <Text style={styles.statCurrency}>VND</Text>
-            </View>
-          </View>
+        {/* Amount Display */}
+        <View style={styles.amountContainer}>
+          <Text
+            style={{
+              ...styles.amountValue,
+              color: isOverBudgetColor,
+            }}
+          >
+            {formatCurrencyVND(
+              expenseData.budgetToday - expenseData.totalExpenseToday,
+            )}
+          </Text>
+          <Text
+            style={{
+              ...styles.currencyLabel,
+              color: isOverBudgetColor,
+            }}
+          >
+            VND
+          </Text>
         </View>
 
-        <View style={styles.usageSection}>
-          <View style={styles.usageHeader}>
-            <Text style={styles.usageLabel}>USAGE</Text>
-            <Text
-              style={{
-                ...styles.usagePercentage,
-                color: isOverBudgetToday
-                  ? COLORS.colors.error
-                  : COLORS.colors.primary,
-              }}
-            >
-              {calculateUsagePercentage()}%
+        {/* Budget Today */}
+        <Text style={styles.remainingText}>
+          Budget Today:{" "}
+          <Text style={styles.remainingAmount}>
+            {formatCurrencyVND(expenseData.budgetToday)} VND
+          </Text>
+        </Text>
+
+        {/* Progress Bar */}
+        <View style={styles.progressBarContainer}>
+          <View
+            style={[
+              styles.progressBar,
+              {
+                width: `${Math.min(Math.round((expenseData.totalExpenseToday / expenseData.budgetToday) * 100), 100)}%`,
+                backgroundColor: isOverBudgetColor,
+              },
+            ]}
+          />
+        </View>
+
+        {/* Budget Items */}
+        <View style={styles.budgetItemsContainer}>
+          <View style={styles.budgetItem}>
+            <Text style={styles.budgetItemLabel}>Eating</Text>
+            <Text style={styles.budgetItemAmount}>
+              {formatCurrencyVND(expenseData.Eating)} VND
             </Text>
           </View>
-          <View style={styles.progressBarContainer}>
-            <View
-              style={[
-                styles.progressBar,
-                {
-                  width: `${Math.min(calculateUsagePercentage(), 100)}%`,
-                  backgroundColor: isOverBudgetToday
-                    ? COLORS.colors.error
-                    : COLORS.colors.primary,
-                },
-              ]}
-            />
+          <View style={styles.budgetItem}>
+            <Text style={styles.budgetItemLabel}>Drink</Text>
+            <Text style={styles.budgetItemAmount}>
+              {formatCurrencyVND(expenseData.Drink)} VND
+            </Text>
+          </View>
+          <View style={styles.budgetItem}>
+            <Text style={styles.budgetItemLabel}>Shopping</Text>
+            <Text style={styles.budgetItemAmount}>
+              {formatCurrencyVND(expenseData.Shopping)} VND
+            </Text>
+          </View>
+          <View style={styles.budgetItem}>
+            <Text style={styles.budgetItemLabel}>Transport</Text>
+            <Text style={styles.budgetItemAmount}>
+              {formatCurrencyVND(expenseData.Transport)} VND
+            </Text>
+          </View>
+          <View style={styles.budgetItem}>
+            <Text style={styles.budgetItemLabel}>Other</Text>
+            <Text style={styles.budgetItemAmount}>
+              {formatCurrencyVND(expenseData.Other)} VND
+            </Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <Title title="Recent Activity" />
     </View>
@@ -192,7 +228,7 @@ const Budget = () => {
   return (
     <View style={styles.container}>
       <FlatList
-        data={expenses}
+        data={expenseTodayList}
         renderItem={renderExpenseItem}
         keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
         ListHeaderComponent={ListHeaderComponent}
