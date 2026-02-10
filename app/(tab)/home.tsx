@@ -1,24 +1,19 @@
 import Title from "@/components/Title";
 import { COLORS } from "@/constants/color";
-import budgetServices from "@/services/budgetServices";
 import tasksServices from "@/services/taskServices";
 import { useAuthStore } from "@/store/authStore";
 import { useLoadingStore } from "@/store/loadingStore";
-import { IExpenseGroup } from "@/utils/budgetUtils";
 import styles from "@/styles/home.style";
 import { supabase } from "@/utils/supabase";
 import { Task } from "@/utils/tasksUtils";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import moment from "moment";
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ProgressChart } from "react-native-chart-kit";
 import { ScrollView } from "react-native-gesture-handler";
-import { formatCurrencyVND } from "../../utils/budgetUtils";
 
 const chartTasksConfig = {
   backgroundGradientFrom: COLORS.colors.surface,
@@ -31,20 +26,11 @@ const chartTasksConfig = {
   useShadowColorFromDataset: false, // optional
 };
 
-const today = moment().format("DD-MM-YYYY");
 const Home = () => {
   const { userInfo, setUser } = useAuthStore();
   const { setLoading } = useLoadingStore();
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [expenseData, setExpenseData] = useState<IExpenseGroup>({
-    totalExpenseToday: 0,
-    Eating: 0,
-    Drink: 0,
-    Transport: 0,
-    Shopping: 0,
-    Other: 0,
-    budgetToday: 0,
-  });
+
   const completedTask = tasks.filter((task) => task.is_complete).length;
   const data = {
     data: [
@@ -56,10 +42,7 @@ const Home = () => {
       ? 0
       : (completedTask / tasks.length) * 100,
   );
-  const isOverBudgetColor =
-    expenseData.totalExpenseToday > expenseData.budgetToday
-      ? COLORS.colors.error
-      : COLORS.colors.primary;
+
   const handleLogout = async () => {
     try {
       setLoading(true);
@@ -79,13 +62,7 @@ const Home = () => {
       const data = await tasksServices.fetchTasks(
         userInfo?.id.toString() ?? "",
       );
-
-      const expenseData = await budgetServices.fetchExpenseGroup(
-        userInfo?.id ?? 0,
-        today,
-      );
       setTasks(data || []);
-      setExpenseData(expenseData);
     } catch (error) {
       console.error("Error fetching tasks:", error);
     } finally {
@@ -213,95 +190,6 @@ const Home = () => {
             </View>
           </View>
         </View>
-      </View>
-
-      {/* Budget Tracker Section */}
-      <View style={styles.sectionContainer}>
-        <Title title="Budget Tracker" />
-        <LinearGradient
-          colors={[COLORS.colors.surfaceLight, COLORS.colors.surface]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.budgetCard}
-        >
-          {/* Daily Expenses Header */}
-          <Text style={styles.budgetLabel}>Daily Remaining</Text>
-
-          {/* Amount Display */}
-          <View style={styles.amountContainer}>
-            <Text
-              style={{
-                ...styles.amountValue,
-                color: isOverBudgetColor,
-              }}
-            >
-              {formatCurrencyVND(expenseData.budgetToday - expenseData.totalExpenseToday)}
-            </Text>
-            <Text
-              style={{
-                ...styles.currencyLabel,
-                color: isOverBudgetColor,
-              }}
-            >
-              VND
-            </Text>
-          </View>
-
-          {/* Budget Today */}
-          <Text style={styles.remainingText}>
-            Budget Today:{" "}
-            <Text style={styles.remainingAmount}>
-              {formatCurrencyVND(expenseData.budgetToday)} VND
-            </Text>
-          </Text>
-
-          {/* Progress Bar */}
-          <View style={styles.progressBarContainer}>
-            <View
-              style={[
-                styles.progressBar,
-                {
-                  width: `${Math.min(Math.round((expenseData.totalExpenseToday / expenseData.budgetToday) * 100), 100)}%`,
-                  backgroundColor: isOverBudgetColor,
-                },
-              ]}
-            />
-          </View>
-
-          {/* Budget Items */}
-          <View style={styles.budgetItemsContainer}>
-            <View style={styles.budgetItem}>
-              <Text style={styles.budgetItemLabel}>Eating</Text>
-              <Text style={styles.budgetItemAmount}>
-                {formatCurrencyVND(expenseData.Eating)} VND
-              </Text>
-            </View>
-            <View style={styles.budgetItem}>
-              <Text style={styles.budgetItemLabel}>Drink</Text>
-              <Text style={styles.budgetItemAmount}>
-                {formatCurrencyVND(expenseData.Drink)} VND
-              </Text>
-            </View>
-            <View style={styles.budgetItem}>
-              <Text style={styles.budgetItemLabel}>Shopping</Text>
-              <Text style={styles.budgetItemAmount}>
-                {formatCurrencyVND(expenseData.Shopping)} VND
-              </Text>
-            </View>
-            <View style={styles.budgetItem}>
-              <Text style={styles.budgetItemLabel}>Transport</Text>
-              <Text style={styles.budgetItemAmount}>
-                {formatCurrencyVND(expenseData.Transport)} VND
-              </Text>
-            </View>
-            <View style={styles.budgetItem}>
-              <Text style={styles.budgetItemLabel}>Other</Text>
-              <Text style={styles.budgetItemAmount}>
-                {formatCurrencyVND(expenseData.Other)} VND
-              </Text>
-            </View>
-          </View>
-        </LinearGradient>
       </View>
     </ScrollView>
   );
