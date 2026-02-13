@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: COLORS.colors.text.secondary,
-    fontSize: 10,
+    fontSize: 13,
     letterSpacing: 1,
     fontWeight: "700",
   },
