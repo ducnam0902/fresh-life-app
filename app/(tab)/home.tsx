@@ -190,6 +190,7 @@ const Home = () => {
             </View>
           </View>
         </View>
+        <Title title="7 Days Trends" />
       </View>
     </ScrollView>
   );

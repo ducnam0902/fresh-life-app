@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   },
   budgetItemsContainer: {
     marginTop: 12,
-    gap: 12,
+    gap: 8,
   },
   budgetItem: {
     flexDirection: "row",

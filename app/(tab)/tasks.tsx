@@ -10,16 +10,12 @@ import { Entypo, Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
 import moment from "moment";
 import React, { useEffect, useState } from "react";
-import { FlatList, Text, View } from "react-native";
-import { ProgressChart } from "react-native-chart-kit";
+import { Dimensions, FlatList, Text, View } from "react-native";
+import { PieChart } from "react-native-chart-kit";
 
 const chartConfig = {
-  backgroundGradientFrom: COLORS.colors.surface,
-  backgroundGradientFromOpacity: 0,
-  backgroundGradientTo: COLORS.colors.surface,
-  backgroundGradientToOpacity: 0.5,
-  color: (opacity = 1) => `rgba(26, 255, 146, ${opacity})`,
-  strokeWidth: 2, // optional, default 3
+  color: (opacity = 0.8) => `rgba(26, 255, 146, ${opacity})`,
+  strokeWidth: 3, // optional, default 3
   barPercentage: 0.5,
   useShadowColorFromDataset: false, // optional
 };
@@ -35,11 +31,22 @@ const Tasks = () => {
   const { setLoading } = useLoadingStore();
   const [tasks, setTasks] = useState<Task[]>([]);
   const completedTask = tasks.filter((task) => task.is_complete).length;
-  const data = {
-    data: [
-      isNaN(completedTask / tasks.length) ? 0 : completedTask / tasks.length,
-    ],
-  };
+  const data = [
+    {
+      name: "Todo",
+      population: tasks.length - completedTask,
+      color: COLORS.colors.springGreen + "30",
+      legendFontColor: COLORS.colors.text.secondary,
+      legendFontSize: 15,
+    },
+    {
+      name: "Completed",
+      population: completedTask,
+      color: COLORS.colors.springGreen + "80",
+      legendFontColor: COLORS.colors.text.secondary,
+      legendFontSize: 15,
+    },
+  ];
 
   const percentValue = Math.round(
     isNaN(completedTask / tasks.length)
@@ -154,7 +161,7 @@ const Tasks = () => {
               {item.tag}
             </Text>
           </View>
-        </View>{" "}
+        </View>
       </Link>
     );
   };
@@ -162,47 +169,24 @@ const Tasks = () => {
   const ListHeaderComponent = () => (
     <View>
       <Header link="/(modal)/addTask" />
-      <Title title="Today Tasks" />
+      <Title title="Today's Tasks" />
 
       {/* Overview Container */}
       <View style={styles.overviewContainer}>
-        <View style={styles.overviewStats}>
-          <View style={styles.statColumn}>
-            <Text style={styles.statLabel}>TODO</Text>
-            <View style={styles.statRow}>
-              <Text style={styles.statValue}>
-                {tasks.length - completedTask}
-              </Text>
-              <Text style={styles.statUnit}>tasks</Text>
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.statColumn}>
-            <Text style={styles.statLabel}>COMPLETED</Text>
-            <View style={styles.statRow}>
-              <Text style={styles.statValue}>{completedTask}</Text>
-              <Text style={styles.statUnit}>tasks</Text>
-            </View>
-          </View>
-
-          <View style={styles.chartContainer}>
-            <ProgressChart
-              data={data}
-              width={120}
-              height={100}
-              strokeWidth={8}
-              radius={32}
-              chartConfig={chartConfig}
-              hideLegend={true}
-            />
-            <Text style={styles.chartPercentText}>{percentValue} %</Text>
-          </View>
-        </View>
+        <PieChart
+          data={data}
+          width={Dimensions.get("window").width * 0.8}
+          height={120}
+          accessor="population"
+          chartConfig={chartConfig}
+          backgroundColor={"transparent"}
+          absolute
+          paddingLeft="0"
+        />
+        <Text style={styles.chartPercentText}>{percentValue} %</Text>
       </View>
 
-        <Title title="Recent Activity" />
+      <Title title="Recent Activity" />
     </View>
   );
 
@@ -215,7 +199,7 @@ const Tasks = () => {
       contentContainerStyle={styles.flatListContainer}
       scrollEnabled={true}
       ListEmptyComponent={
-        tasks.length === 0? (
+        tasks.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>No tasks yet</Text>
           </View>

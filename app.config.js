@@ -5,7 +5,7 @@ export default ({ config }) => ({
   "slug": "fresh-life",
   "version": "1.0.0",
   "orientation": "portrait",
-  "icon": "./assets/fresh-logo.png",
+  "icon": "./assets/fresh-icon.png",
   "userInterfaceStyle": "light",
   "newArchEnabled": true,
   "scheme": process.env.EXPO_PUBLIC_PACKAGE,
@@ -15,8 +15,8 @@ export default ({ config }) => ({
   },
   "android": {
     "adaptiveIcon": {
-      "foregroundImage": "./assets/fresh-logo.png",
-      "backgroundColor": "#ffffff"
+      "foregroundImage": "./assets/fresh-icon.png",
+      "backgroundColor": "#1C1C1E"
     },
     "edgeToEdgeEnabled": true,
     "predictiveBackGestureEnabled": false,

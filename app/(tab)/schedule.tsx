@@ -86,7 +86,7 @@ export default function ScheduleScreen() {
   const ListHeaderComponent = () => (
     <View>
       <Header link="/(modal)/addSchedule" />
-      <Title title="My Schedule" />
+      <Title title="Active Schedule" />
       {/* SUMMARY CARD */}
       <View style={styles.summaryCard}>
         <View>
@@ -104,7 +104,7 @@ export default function ScheduleScreen() {
           />
         </View>
       </View>
-      <Title title="Reccuring" />
+      <Title title="Recurring" />
     </View>
   );
 

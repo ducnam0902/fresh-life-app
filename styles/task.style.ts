@@ -16,69 +16,22 @@ const styles = StyleSheet.create({
 
   // Overview Container
   overviewContainer: {
-    marginBottom: 20,
     borderWidth: 1,
     borderRadius: 16,
     borderColor: COLORS.colors.border,
     backgroundColor: COLORS.colors.surface,
-    padding: 16,
-  },
-
-  overviewStats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  statColumn: {
-    alignItems: "center",
-    flex: 1,
-  },
-
-  statLabel: {
-    color: COLORS.colors.text.secondary,
-    fontSize: 12,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 8,
-  },
-  statRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 6,
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: COLORS.colors.text.primary,
-  },
-
-  statUnit: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: COLORS.colors.primary,
-    marginTop: 2,
-  },
-
-  divider: {
-    width: 1,
-    height: 40,
-    backgroundColor: COLORS.colors.border,
-    marginHorizontal: 8,
-  },
-
-  chartContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
+    padding: 8,
+    position: "relative"
   },
 
   chartPercentText: {
-    position: "absolute",
-    fontSize: 14,
-    fontWeight: "700",
+    fontSize: 16,
     color: COLORS.colors.text.primary,
+    fontWeight: "700",
+    position: "absolute",
+    top: "48%",
+    left: "22%",
+
   },
 
   // Tasks Title
@@ -91,7 +44,7 @@ const styles = StyleSheet.create({
   },
 
   linkContainer: {
-    marginBottom: 12,
+    marginBottom: 18,
   },
   // Task Item
   taskItem: {
